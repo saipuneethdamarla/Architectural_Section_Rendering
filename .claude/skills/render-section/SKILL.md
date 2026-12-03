@@ -1,11 +1,27 @@
 ---
 name: render-section
-description: Add illustrations (vegetation, vehicles, people) to a supplied technical section without changing the drawing. Use whenever a section drawing, image or PDF is given to render.
+description: Render a supplied technical section in the finalised colourful house style with the full bottom portion. Use whenever a section drawing, image or PDF is given.
 ---
 
-Follow `CLAUDE.md`. Use the overlay steps below unless the user asks for the presentation style (coloured ground, zone rows); then see the last section.
+Follow `CLAUDE.md`.
 
-Overlay steps:
+## Final house style (default)
+1. Run `npm install` once if `node_modules` is missing.
+2. Read the whole drawing (every page). If there are several sections and the user has not said which, ask. Copy it into `input/`.
+3. List every zone left to right with width, name and value exactly as written. Ask about anything unreadable or missing, including traffic direction.
+4. Write `input/<job>.json` following `examples/presentation.example.json`:
+   - `zones`: `width_m`, `type`, `name`, `value`, `direction`, and `level_left_m` / `level_right_m` traced from the drawn surface;
+   - `items`: **required**. Every tree, shrub, vehicle and person on the drawing, with `at_m` and `height_m` traced from it. Use colourful photographic assets (`veg_*`, `veh*`, `ped_*`, `cyclist_*`);
+   - `extras.buildings`: outlines traced from the drawing, `{ "outline": [[x_m, height_m], ...], "hatch": true|false, "open": true }`;
+   - `kerbs`, `underground`, `boundaries`, `callouts` as shown on the drawing;
+   - leave out `groups`, `overall`, `notes`, `category` and `extras.streetlights` to get the house defaults, or set them from the drawing. Never set them empty unless the user asks;
+   - put decisions in `assumptions` and possible drawing errors in `observations`.
+5. Run `npm run present -- input/<job>.json`.
+6. Look at `rendered/<job>/presentation.png`. Check it is colourful, the bottom portion is complete, nothing is cut off, and every printed value matches the drawing. Give the user the PNG and `report.md`.
+
+Assets are listed in `entourage/manifest.json`.
+
+## Overlay mode (only when the user asks to keep the original drawing)
 
 1. Read the whole drawing (every PDF page). If there are several sections and the user has not said which, ask.
 2. Copy the source into `input/` under a new name. For a PDF, export the chosen page to PNG at higher resolution only (no cropping that removes content). Check that the export tool exists before relying on it, and compare the PNG with the page.
@@ -24,9 +40,3 @@ Overlay steps:
 ## Colour washes (when asked to illustrate or colour the drawing)
 Add `fills` to the overlay job: `{ "polygon": [[x,y],...], "colour": "#rrggbb", "colour_bottom": "#rrggbb", "texture": "brick" | "tiles" }` in drawing pixels, listed back to front (sky first). Trace buildings, ground and surfaces exactly along the drawn outlines. Washes are multiplied, so line work stays visible.
 
-## Presentation style (only on request)
-1. Read the drawing and list every zone left to right with width, name and value exactly as written. Confirm with the user anything unreadable, missing or ambiguous (including traffic direction).
-2. Write `input/<job>.json` following `examples/presentation.example.json`. Positions are metres from the left edge of the first zone. Put anything you had to decide in `assumptions`, and possible drawing errors in `observations`.
-3. Trace from the base drawing (pixels to metres using a written dimension): building outlines into `extras.buildings` as `{ "outline": [[x_m, height_m], ...], "hatch": true|false, "open": true for single lines }`, ground levels per zone, and each tree, vehicle and person position and height. `extras.streetlights` only on request.
-4. Leave out `extras`, `groups`, `category`, `direction`, `footnotes` and `callouts` unless the drawing shows them or the user asked.
-5. Run `npm run present -- input/<job>.json`, look at `presentation.png`, compare every printed value with the drawing, then give the user the image and `report.md`.

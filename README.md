@@ -1,27 +1,29 @@
 # Architectural Section Rendering
 
-Adds illustrations (tropical vegetation, vehicles, people) to a technical section you supply. **The drawing itself is not corrected, redrawn or changed.** It stays as the base layer.
+Turns a technical street section into a finished, colourful presentation sheet with photographic tropical planting, vehicles and people, and a full dimension and label block underneath. The base drawing supplies the outlines.
 
-## Use with Claude Code
-Open this folder, give a section drawing, and ask to render it. `CLAUDE.md` and the `render-section` skill set the rules.
+![Final style, example data](docs/example-final-style.png)
 
-## Use by hand
+## Quick start (anyone)
+Requires [Node.js](https://nodejs.org) 20 or newer.
 ```
+git clone https://github.com/saipuneethdamarla/Architectural_Section_Rendering.git
+cd Architectural_Section_Rendering
 npm install
-npm run render -- input/my-section.json
+npm run present -- examples/presentation.example.json
 ```
-Copy `examples/section.example.json` to `input/`, point it at your drawing and set the positions in the drawing's own pixels.
+The result is `rendered/example-presentation/presentation.png`, and should look like the image above.
 
-Outputs in `rendered/<job>/`: `composite.png`, `overlay.png` (illustrations only, transparent) and `report.md`.
+## Render your own section
+**With Claude Code (recommended):** open this folder, attach your section and say "render this section". Claude traces it and runs the renderer.
+
+**By hand:** copy `examples/presentation.example.json` to `input/`, enter your zones left to right, list the trees, vehicles and people, and run `npm run present -- input/<your-file>.json`. Uploading a drawing alone does not render it: the zones and positions must be entered.
+
+## Overlay mode (keeps your original drawing)
+`npm run render -- input/<job>.json` places illustrations on the untouched drawing. Copy `examples/section.example.json`.
 
 ## Illustrating the base drawing
 Add `fills` (colour washes traced along the drawing's own outlines, optionally with brick or tile texture) to the overlay job. They are multiplied onto the drawing, so its lines and labels remain.
-
-## Presentation style (opt-in)
-```
-npm run present -- input/my-presentation.json
-```
-Redraws the section as a coloured presentation sheet (zone names, widths, notes, optional grouped widths, category bars, illustrations). Copy `examples/presentation.example.json` to `input/`. Values are printed exactly as you enter them. Use it only when a redraw is wanted; the overlay mode is the one that preserves your drawing.
 
 ## What the overlay mode guarantees
 - The source file is not modified or overwritten.

@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Opt-in presentation style: lays out a street section from zones and values copied verbatim from a supplied drawing.
-// Nothing is corrected or invented: labels and values are printed as written; extras appear only if listed in the job.
+// FINAL HOUSE STYLE (default): lays out a street section from zones and values copied verbatim from a supplied drawing.
+// Nothing on the drawing is corrected: supplied labels and values are printed as written.
+// The coloured ground, bottom rows, bars, carriageway widths, overall width and streetlights are built in, so they
+// cannot go missing. A job can override any of them, or switch one off with an empty list or false.
 // Usage: node tools/present-section.mjs input/<job>.json
 import fs from 'fs'; import path from 'path'; import crypto from 'crypto';
 import { fileURLToPath } from 'url'; import { createRequire } from 'module';
@@ -16,6 +18,8 @@ if (!Array.isArray(job.zones) || !job.zones.length) fail('zones[] is required (l
 
 const FILL = { buffer: '#b9c99a', footpath: '#dccfb8', verge: '#9b7552', planting: '#9b7552', traffic: '#4f5256', bus: '#9a463d', cycle: '#3b7a58', parking: '#6a6d72', median: '#b9b5aa', other: '#c9cbce' };
 const CATEGORY = { PEDESTRIAN: '#f6c18a', VEHICULAR: '#e5574c' };
+const NAME = { buffer: '', footpath: 'PATH', verge: 'VERGE', planting: 'PLANTING', traffic: 'LANE', bus: 'BUS LANE', cycle: 'CYCLE LANE', parking: 'PARKING', median: 'MEDIAN', other: '' };
+const NOTES = { footpath: ['paved', 'footpath'], verge: ['planted', 'verge'], planting: ['planting'], traffic: ['general traffic'], bus: ['dedicated bus lane'], cycle: ['cycle track'], parking: ['parking'], median: ['median'] };
 const INK = '#23272c', MUTE = '#6f767d';
 
 let x = 0;
@@ -25,6 +29,36 @@ const zones = job.zones.map((z, i) => {
   const out = { ...z, a: x, b: x + z.width_m, ya: z.level_left_m ?? 0, yb: z.level_right_m ?? 0 }; x = out.b; return out;
 });
 const total = x;
+const defaulted = [];
+const comma = zones.some(z => String(z.value ?? '').includes(','));
+const fmt = v => { const t = String(+v.toFixed(2)); return comma ? t.replace('.', ',') : t; };
+const central = i => ['cycle', 'median'].includes(zones[i]?.type);
+zones.forEach((z, i) => {
+  if (z.name === undefined) z.name = NAME[z.type];
+  if (z.value === undefined) { z.value = fmt(z.width_m); defaulted.push('value of zone ' + (i + 1) + ' taken from width_m'); }
+  if (z.notes === undefined) z.notes = NOTES[z.type] || [];
+  if (z.category === undefined) {
+    if (['traffic', 'bus', 'parking'].includes(z.type)) z.category = 'VEHICULAR';
+    else if (z.type === 'median' || (z.type === 'planting' && (central(i - 1) || central(i + 1)))) z.category = 'CYCLE + MEDIAN';
+    else if (z.type === 'cycle') z.category = central(i - 1) || central(i + 1) || zones[i - 1]?.type === 'planting' || zones[i + 1]?.type === 'planting' ? 'CYCLE + MEDIAN' : 'CYCLE';
+    else if (['footpath', 'verge', 'buffer', 'planting'].includes(z.type)) z.category = 'PEDESTRIAN';
+  }
+});
+if (job.bars === false) zones.forEach(z => { z.category = null; });
+if (job.groups === undefined) {
+  job.groups = []; let from = null;
+  [...zones, {}].forEach((z, i) => { const road = ['traffic', 'bus', 'parking'].includes(z.type);
+    if (road && from === null) from = i;
+    if (!road && from !== null) { if (i - from > 1) job.groups.push({ label: 'CARRIAGEWAY WIDTH', value: fmt(zones.slice(from, i).reduce((t, q) => t + q.width_m, 0)), from_zone: from + 1, to_zone: i }); from = null; } });
+  if (job.groups.length) defaulted.push('carriageway widths added up from the zone widths');
+}
+if (job.overall === undefined) { job.overall = { value: fmt(total) + ' m', caption: 'OVERALL WIDTH' }; defaulted.push('overall width added up from the zone widths'); }
+job.extras = job.extras || {};
+if (job.extras.streetlights === undefined) {
+  const verges = zones.filter(z => z.type === 'verge');
+  job.extras.streetlights = [verges[0], verges.length > 1 ? verges.at(-1) : null].filter(Boolean).map(z => { const at = (z.a + z.b) / 2; return { at_m: at, arm: at < total / 2 ? 'right' : 'left' }; });
+  if (job.extras.streetlights.length) defaulted.push('streetlights placed on the verges (house style)');
+}
 const CW = job.extras?.buildings?.length ? 3400 : 2700, S = Math.min(88, 2000 / total), BAND = 1.5 * 60, GY = 900;
 const px = m => (CW - total * S) / 2 + m * S, py = h => GY - h * S, f = n => +n.toFixed(1);
 const surface = m => { const z = zones.find(z => m >= z.a && m <= z.b); if (!z) return 0; /* beyond the section: outer ground level */ return z.ya + (z.yb - z.ya) * (m - z.a) / z.width_m; };
@@ -65,7 +99,7 @@ for (const u of job.underground || []) { E(`<rect x="${f(px(u.from_m))}" y="${f(
 for (const [side, label] of (job.boundaries || []).entries()) { if (!label) continue; const bx = px(side ? total : 0);
   E(`<line x1="${f(bx)}" y1="170" x2="${f(bx)}" y2="${bottom + 200}" stroke="${INK}" stroke-width="1.8"/>`);
   E(`<text transform="translate(${f(bx + (side ? 30 : -16))},360) rotate(-90)" font-size="14" letter-spacing="1.4" fill="${INK}" stroke="#fff" stroke-width="5" paint-order="stroke" text-anchor="middle">${esc(label)}</text>`); }
-// ---- streetlights (only when listed) ----
+// ---- streetlights ----
 for (const l of job.extras?.streetlights || []) { const bx = px(l.at_m), by = py(surface(l.at_m)), H = (l.height_m || 9) * S, ty = by - H, d = l.arm === 'left' ? -1 : 1, ex = bx + d * (l.reach_m || 3) * S, ey = ty - 26;
   E(`<path d="M${f(bx - 5.5)} ${f(by)} L${f(bx - 3.2)} ${f(ty)} L${f(bx + 3.2)} ${f(ty)} L${f(bx + 5.5)} ${f(by)} Z" fill="#7b8189" stroke="#3a3f45" stroke-width="1.4"/><path d="M${f(bx)} ${f(ty)} Q${f(bx + d * 12)} ${f(ty - 40)} ${f(bx + d * 70)} ${f(ty - 34)} L${f(ex)} ${f(ey)}" fill="none" stroke="#6a7077" stroke-width="6" stroke-linecap="round"/><ellipse cx="${f(ex)}" cy="${f(ey)}" rx="28" ry="7" fill="#8b9198" stroke="#3a3f45" stroke-width="1.6"/>`); }
 // ---- illustrations, in the order listed ----
@@ -96,10 +130,10 @@ for (const [i, z] of zones.entries()) { const m = px((z.a + z.b) / 2), narrow = 
   dim(px(z.a), px(z.b), arrowY); text(m, arrowY + 34, z.value ?? '', narrow ? 18 : 26);
   notes[i].forEach((l, k) => text(m, arrowY + 62 + k * 17, l, 13, `style="fill:${MUTE}"`)); }
 y = arrowY + 62 + Math.max(0, ...notes.map(n => n.length)) * 17 + 20;
-// ---- optional grouped widths ----
+// ---- grouped widths ----
 if (job.groups?.length) { for (const g of job.groups) { const a = zones[g.from_zone - 1], b = zones[g.to_zone - 1]; if (!a || !b) fail('groups: from_zone / to_zone are 1-based zone numbers');
     text((px(a.a) + px(b.b)) / 2, y + 4, g.label, 14, 'letter-spacing="1"'); dim(px(a.a), px(b.b), y + 14); text((px(a.a) + px(b.b)) / 2, y + 44, g.value, 26); } y += 76; }
-// ---- optional category bars ----
+// ---- category bars ----
 if (zones.some(z => z.category)) { const runs = []; for (const z of zones) { const r = runs.at(-1); if (r && r.cat === z.category) r.b = z.b; else runs.push({ cat: z.category, a: z.a, b: z.b }); }
   for (const r of runs) if (r.cat) { E(`<rect x="${f(px(r.a))}" y="${f(y)}" width="${f((r.b - r.a) * S)}" height="36" fill="${CATEGORY[r.cat] || '#c8955f'}"/>`); text((px(r.a) + px(r.b)) / 2, y + 24, r.cat, 15, 'letter-spacing="1.6" font-weight="700" style="fill:#fff"'); } y += 76; }
 // ---- overall dimension ----
@@ -129,10 +163,13 @@ if (hash() !== before) fail('source drawing file changed during the render');
 const observations = [...(job.observations || [])];
 if (job.overall?.metres && Math.abs(job.overall.metres - total) > 0.05) observations.push(`Zone widths add up to ${total.toFixed(2)} m but the overall dimension given is ${job.overall.metres} m. Printed as written; not adjusted.`);
 fs.writeFileSync(path.join(outDir, 'report.md'), ['# Presentation render report', '',
-  'This is a re-drawn presentation of the section, produced on request. It is not the source drawing.', '',
+  'This is a re-drawn presentation of the section in the house style. It is not the source drawing.', '',
+  '## Filled in by the house style', ...(defaulted.length ? defaulted.map(d => '- ' + d) : ['- nothing']), '',
+  ...((job.items || []).length ? [] : ['WARNING: no trees, vehicles or people were listed, so the section has none. Add "items" from the base drawing.', '']),
   `- Source drawing: ${job.drawing || 'not stated'}`, `- Zones: ${zones.length}, total of widths ${total.toFixed(2)} m`,
   `- Levels: ${zones.some(z => z.ya || z.yb) ? 'as given per zone' : 'none given, ground drawn flat'}`,
   `- Streetlights added: ${(job.extras?.streetlights || []).length}`, `- Building silhouettes added: ${buildings.length}`, `- Illustrations: ${(job.items || []).map(i => i.asset).join(', ') || 'none'}`, '',
   '## Assumptions', ...((job.assumptions || []).length ? job.assumptions.map(a => `- ${a}`) : ['- none recorded']), '',
   '## Possible drawing issues (reported, not corrected)', ...(observations.length ? observations.map(o => `- ${o}`) : ['- none recorded']), ''].join('\n'));
+if (!(job.items || []).length) console.warn('WARNING: no "items" listed - add the trees, vehicles and people shown on the base drawing.');
 console.log('OK: rendered to', path.relative(root, outDir));
