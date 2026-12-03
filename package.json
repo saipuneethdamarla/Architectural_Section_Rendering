@@ -1,0 +1,10 @@
+{
+  "name": "architectural-section-rendering",
+  "version": "1.0.0",
+  "description": "Adds illustration cut-outs to a supplied technical section without changing the drawing",
+  "type": "module",
+  "private": true,
+  "scripts": { "render": "node tools/render-section.mjs",
+    "present": "node tools/present-section.mjs" },
+  "dependencies": { "sharp": "^0.34.0" }
+}

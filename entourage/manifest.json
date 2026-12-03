@@ -1,0 +1,621 @@
+{
+ "cyclist_back": {
+  "file": "cutouts/cyclist_back.png",
+  "category": "person",
+  "view": "back",
+  "height_m": 1.75,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "cyclist_front": {
+  "file": "cutouts/cyclist_front.png",
+  "category": "person",
+  "view": "front",
+  "height_m": 1.75,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "delivery_rider": {
+  "file": "cutouts/delivery_rider.png",
+  "category": "person",
+  "view": "three-quarter or mixed",
+  "height_m": 1.75,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "ped_back_1": {
+  "file": "cutouts/ped_back_1.png",
+  "category": "person",
+  "view": "back",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "ped_back_2": {
+  "file": "cutouts/ped_back_2.png",
+  "category": "person",
+  "view": "back",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "ped_back_3": {
+  "file": "cutouts/ped_back_3.png",
+  "category": "person",
+  "view": "back",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "ped_back_4": {
+  "file": "cutouts/ped_back_4.png",
+  "category": "person",
+  "view": "back",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "ped_friend_man": {
+  "file": "cutouts/ped_friend_man.png",
+  "category": "person",
+  "view": "three-quarter or mixed",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "ped_friend_woman": {
+  "file": "cutouts/ped_friend_woman.png",
+  "category": "person",
+  "view": "three-quarter or mixed",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "ped_front_1": {
+  "file": "cutouts/ped_front_1.png",
+  "category": "person",
+  "view": "front",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "ped_front_2": {
+  "file": "cutouts/ped_front_2.png",
+  "category": "person",
+  "view": "front",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "ped_front_3": {
+  "file": "cutouts/ped_front_3.png",
+  "category": "person",
+  "view": "front",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "ped_front_4": {
+  "file": "cutouts/ped_front_4.png",
+  "category": "person",
+  "view": "front",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "ped_jogger": {
+  "file": "cutouts/ped_jogger.png",
+  "category": "person",
+  "view": "three-quarter or mixed",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "ped_mother_child": {
+  "file": "cutouts/ped_mother_child.png",
+  "category": "person",
+  "view": "three-quarter or mixed",
+  "height_m": 1.65,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "ped_side_man": {
+  "file": "cutouts/ped_side_man.png",
+  "category": "person",
+  "view": "side",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "ped_side_woman": {
+  "file": "cutouts/ped_side_woman.png",
+  "category": "person",
+  "view": "side",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "ped_stroller": {
+  "file": "cutouts/ped_stroller.png",
+  "category": "person",
+  "view": "three-quarter or mixed",
+  "height_m": 1.75,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "person_1": {
+  "file": "cutouts/person_1.png",
+  "category": "person",
+  "view": "three-quarter or mixed",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "person_2": {
+  "file": "cutouts/person_2.png",
+  "category": "person",
+  "view": "three-quarter or mixed",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "person_3": {
+  "file": "cutouts/person_3.png",
+  "category": "person",
+  "view": "three-quarter or mixed",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "person_4": {
+  "file": "cutouts/person_4.png",
+  "category": "person",
+  "view": "three-quarter or mixed",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "person_5": {
+  "file": "cutouts/person_5.png",
+  "category": "person",
+  "view": "three-quarter or mixed",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "person_6": {
+  "file": "cutouts/person_6.png",
+  "category": "person",
+  "view": "three-quarter or mixed",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "person_7": {
+  "file": "cutouts/person_7.png",
+  "category": "person",
+  "view": "three-quarter or mixed",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "person_8": {
+  "file": "cutouts/person_8.png",
+  "category": "person",
+  "view": "three-quarter or mixed",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "person_9": {
+  "file": "cutouts/person_9.png",
+  "category": "person",
+  "view": "three-quarter or mixed",
+  "height_m": 1.68,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "schoolchild_back": {
+  "file": "cutouts/schoolchild_back.png",
+  "category": "person",
+  "view": "back",
+  "height_m": 1.35,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "seated_front": {
+  "file": "cutouts/seated_front.png",
+  "category": "person",
+  "view": "front",
+  "height_m": 1.3,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "seated_side": {
+  "file": "cutouts/seated_side.png",
+  "category": "person",
+  "view": "side",
+  "height_m": 1.3,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "tree_1": {
+  "file": "cutouts/tree_1.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 6,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "tree_2": {
+  "file": "cutouts/tree_2.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 6,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "tree_3": {
+  "file": "cutouts/tree_3.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 6,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "tree_4": {
+  "file": "cutouts/tree_4.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 6,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "tree_5": {
+  "file": "cutouts/tree_5.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 6,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "veg_angsana": {
+  "file": "cutouts/veg_angsana.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 7,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_bamboo": {
+  "file": "cutouts/veg_bamboo.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 3,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_birdofparadise": {
+  "file": "cutouts/veg_birdofparadise.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 1.5,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_bougainvillea": {
+  "file": "cutouts/veg_bougainvillea.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 1.7,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_cordyline": {
+  "file": "cutouts/veg_cordyline.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 1.25,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_fern": {
+  "file": "cutouts/veg_fern.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 0.85,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_frangipani": {
+  "file": "cutouts/veg_frangipani.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 4,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_grassclump": {
+  "file": "cutouts/veg_grassclump.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 0.95,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_hedge": {
+  "file": "cutouts/veg_hedge.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 0.9,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_heliconia": {
+  "file": "cutouts/veg_heliconia.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 1.5,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_ixora": {
+  "file": "cutouts/veg_ixora.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 1,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_lemongrass": {
+  "file": "cutouts/veg_lemongrass.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 1.15,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_palm_fishtail": {
+  "file": "cutouts/veg_palm_fishtail.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 7,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_palm_foxtail": {
+  "file": "cutouts/veg_palm_foxtail.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 7,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_palm_royal": {
+  "file": "cutouts/veg_palm_royal.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 10,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_raintree": {
+  "file": "cutouts/veg_raintree.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 8.5,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_tembusu": {
+  "file": "cutouts/veg_tembusu.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 7,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "veg_yellowflame": {
+  "file": "cutouts/veg_yellowflame.png",
+  "category": "vegetation",
+  "view": "elevation",
+  "height_m": 7,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "vehback_bus": {
+  "file": "cutouts/vehback_bus.png",
+  "category": "vehicle",
+  "view": "back",
+  "height_m": 3.15,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "vehback_motorbike": {
+  "file": "cutouts/vehback_motorbike.png",
+  "category": "vehicle",
+  "view": "back",
+  "height_m": 1.6,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "vehback_sedan": {
+  "file": "cutouts/vehback_sedan.png",
+  "category": "vehicle",
+  "view": "back",
+  "height_m": 1.5,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "vehback_suv": {
+  "file": "cutouts/vehback_suv.png",
+  "category": "vehicle",
+  "view": "back",
+  "height_m": 1.75,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "vehback_van": {
+  "file": "cutouts/vehback_van.png",
+  "category": "vehicle",
+  "view": "back",
+  "height_m": 2.2,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "vehfront_bus": {
+  "file": "cutouts/vehfront_bus.png",
+  "category": "vehicle",
+  "view": "front",
+  "height_m": 3.15,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "vehfront_motorbike": {
+  "file": "cutouts/vehfront_motorbike.png",
+  "category": "vehicle",
+  "view": "front",
+  "height_m": 1.6,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "vehfront_sedan": {
+  "file": "cutouts/vehfront_sedan.png",
+  "category": "vehicle",
+  "view": "front",
+  "height_m": 1.5,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "vehfront_suv": {
+  "file": "cutouts/vehfront_suv.png",
+  "category": "vehicle",
+  "view": "front",
+  "height_m": 1.75,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "vehfront_van": {
+  "file": "cutouts/vehfront_van.png",
+  "category": "vehicle",
+  "view": "front",
+  "height_m": 2.2,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "vehicle_1": {
+  "file": "cutouts/vehicle_1.png",
+  "category": "vehicle",
+  "view": "three-quarter or mixed",
+  "height_m": 1.6,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "vehicle_2": {
+  "file": "cutouts/vehicle_2.png",
+  "category": "vehicle",
+  "view": "three-quarter or mixed",
+  "height_m": 1.6,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "vehicle_3": {
+  "file": "cutouts/vehicle_3.png",
+  "category": "vehicle",
+  "view": "three-quarter or mixed",
+  "height_m": 1.6,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "vehicle_4": {
+  "file": "cutouts/vehicle_4.png",
+  "category": "vehicle",
+  "view": "three-quarter or mixed",
+  "height_m": 1.6,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "vehicle_5": {
+  "file": "cutouts/vehicle_5.png",
+  "category": "vehicle",
+  "view": "three-quarter or mixed",
+  "height_m": 1.6,
+  "baseline": "bottom-centre",
+  "source": "Gamma image generator",
+  "legacy": true
+ },
+ "vehside_bicycle": {
+  "file": "cutouts/vehside_bicycle.png",
+  "category": "vehicle",
+  "view": "side",
+  "height_m": 1.75,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "vehside_bus": {
+  "file": "cutouts/vehside_bus.png",
+  "category": "vehicle",
+  "view": "side",
+  "height_m": 3.15,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "vehside_motorbike": {
+  "file": "cutouts/vehside_motorbike.png",
+  "category": "vehicle",
+  "view": "side",
+  "height_m": 1.5,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "vehside_sedan": {
+  "file": "cutouts/vehside_sedan.png",
+  "category": "vehicle",
+  "view": "side",
+  "height_m": 1.45,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "vehside_suv": {
+  "file": "cutouts/vehside_suv.png",
+  "category": "vehicle",
+  "view": "side",
+  "height_m": 1.7,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "vehside_van": {
+  "file": "cutouts/vehside_van.png",
+  "category": "vehicle",
+  "view": "side",
+  "height_m": 2,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ },
+ "wheelchair_side": {
+  "file": "cutouts/wheelchair_side.png",
+  "category": "person",
+  "view": "side",
+  "height_m": 1.3,
+  "baseline": "bottom-centre",
+  "source": "Figma image generator"
+ }
+}

@@ -1,0 +1,17 @@
+{
+  "drawing": "input/my-section.png",
+  "output": "rendered/my-section",
+  "upscale": 3,
+  "scale": { "dimension_label": "3,5 BUS LANE", "x1": 210, "x2": 271, "metres": 3.5 },
+  "exclude": [[0, 0, 850, 70, 200], [150, 213, 745, 248, 125]],
+  "items": [
+    { "asset": "vehback_bus", "x": 240, "ground_y": 337, "hide_sketch": [[218, 282, 274, 336]] },
+    { "asset": "veg_raintree", "x": 440, "ground_y": 335, "height_m": 9 },
+    { "asset": "ped_front_2", "x": 172, "ground_y": 334 }
+  ],
+  "fills": [
+    { "polygon": [[0, 0], [850, 0], [850, 336], [0, 336]], "colour": "#c3ddf3", "colour_bottom": "#f6faf6" },
+    { "polygon": [[12, 212], [29, 212], [29, 336], [12, 336]], "colour": "#d98a66", "texture": "brick" }
+  ],
+  "observations": ["Note anything that looks wrong on the drawing here. Do not fix it."]
+}

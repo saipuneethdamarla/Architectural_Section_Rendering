@@ -1,0 +1,138 @@
+#!/usr/bin/env node
+// Opt-in presentation style: lays out a street section from zones and values copied verbatim from a supplied drawing.
+// Nothing is corrected or invented: labels and values are printed as written; extras appear only if listed in the job.
+// Usage: node tools/present-section.mjs input/<job>.json
+import fs from 'fs'; import path from 'path'; import crypto from 'crypto';
+import { fileURLToPath } from 'url'; import { createRequire } from 'module';
+const sharp = process.env.SHARP_DIR ? createRequire(process.env.SHARP_DIR + '/')('sharp') : (await import('sharp')).default;
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const fail = m => { console.error('RENDER FAILED: ' + m); process.exit(1); };
+
+const jobPath = process.argv[2]; if (!jobPath) fail('give a job file: node tools/present-section.mjs input/<job>.json');
+const job = JSON.parse(fs.readFileSync(jobPath, 'utf8'));
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'entourage/manifest.json'), 'utf8'));
+const outDir = path.resolve(root, job.output || path.join('rendered', path.basename(jobPath, '.json')));
+if (!Array.isArray(job.zones) || !job.zones.length) fail('zones[] is required (left to right, as drawn)');
+
+const FILL = { buffer: '#b9c99a', footpath: '#dccfb8', verge: '#9b7552', planting: '#9b7552', traffic: '#4f5256', bus: '#9a463d', cycle: '#3b7a58', parking: '#6a6d72', median: '#b9b5aa', other: '#c9cbce' };
+const CATEGORY = { PEDESTRIAN: '#f6c18a', VEHICULAR: '#e5574c' };
+const INK = '#23272c', MUTE = '#6f767d';
+
+let x = 0;
+const zones = job.zones.map((z, i) => {
+  if (!(z.width_m > 0)) fail(`zone ${i + 1}: width_m must be a positive number`);
+  if (!FILL[z.type]) fail(`zone ${i + 1}: type must be one of ${Object.keys(FILL).join(', ')}`);
+  const out = { ...z, a: x, b: x + z.width_m, ya: z.level_left_m ?? 0, yb: z.level_right_m ?? 0 }; x = out.b; return out;
+});
+const total = x;
+const CW = job.extras?.buildings?.length ? 3400 : 2700, S = Math.min(88, 2000 / total), BAND = 1.5 * 60, GY = 900;
+const px = m => (CW - total * S) / 2 + m * S, py = h => GY - h * S, f = n => +n.toFixed(1);
+const surface = m => { const z = zones.find(z => m >= z.a && m <= z.b); if (!z) return 0; /* beyond the section: outer ground level */ return z.ya + (z.yb - z.ya) * (m - z.a) / z.width_m; };
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const wrap = (t, width, size) => { const max = Math.max(6, Math.floor(width / (size * 0.68))); const lines = ['']; for (const w of String(t).split(/\s+/)) { const c = (lines.at(-1) + ' ' + w).trim(); if (c.length <= max || !lines.at(-1)) lines[lines.length - 1] = c; else lines.push(w); } return lines; };
+
+const body = []; const E = s => body.push(s);
+const text = (tx, ty, t, size, extra = '') => E(`<text x="${f(tx)}" y="${f(ty)}" font-size="${size}" text-anchor="middle" fill="${INK}" ${extra}>${esc(t)}</text>`);
+const dim = (x0, x1, y) => E(`<line x1="${f(x0 + 2)}" y1="${f(y)}" x2="${f(x1 - 2)}" y2="${f(y)}" stroke="${INK}" stroke-width="1.4" marker-start="url(#ar)" marker-end="url(#ar)"/>`);
+
+// ---- sky and ground lines ----
+E(`<rect x="70" y="190" width="${CW - 140}" height="${GY - 190}" fill="url(#sky)"/>`);
+E(`<line x1="70" y1="${GY}" x2="${f(px(0))}" y2="${GY}" stroke="#7f9a5c" stroke-width="3"/><line x1="${f(px(total))}" y1="${GY}" x2="${CW - 70}" y2="${GY}" stroke="#7f9a5c" stroke-width="3"/>`);
+// ---- buildings: only outlines traced from the source drawing, points as [metres from left edge, metres above ground] ----
+const buildings = job.extras?.buildings || [];
+for (const [i, b] of buildings.entries()) {
+  if (!Array.isArray(b.outline) || b.outline.length < 2) fail('building ' + (i + 1) + ': needs "outline": [[x_m, height_m], ...] traced from the drawing');
+  const pts = b.outline.map(p => f(px(p[0])) + ',' + f(py(p[1]))).join(' ');
+  if (b.open) E('<polyline points="' + pts + '" fill="none" stroke="#46535a" stroke-width="2.6" stroke-linejoin="round"/>');
+  else { E('<polygon points="' + pts + '" fill="' + (b.colour || '#d5dee0') + '" stroke="#46535a" stroke-width="2.6" stroke-linejoin="round"/>');
+    if (b.hatch) E('<polygon points="' + pts + '" fill="url(#hatch)"/>'); }
+}
+// ---- coloured ground band with icons ----
+const bottom = GY + BAND;
+for (const z of zones) {
+  const x0 = px(z.a) + 1.5, x1 = px(z.b) - 1.5, cx = (x0 + x1) / 2, cy = GY + BAND * .45;
+  E(`<polygon points="${f(x0)},${f(py(z.ya))} ${f(x1)},${f(py(z.yb))} ${f(x1)},${bottom} ${f(x0)},${bottom}" fill="${z.colour || FILL[z.type]}"/>`);
+  if (z.type === 'bus') E(`<g transform="translate(${f(cx)},${f(cy)})" fill="#fff"><rect x="-22" y="-22" width="44" height="40" rx="7"/><rect x="-16" y="-15" width="32" height="14" rx="2" fill="${FILL.bus}"/><circle cx="-12" cy="9" r="3.4" fill="${FILL.bus}"/><circle cx="12" cy="9" r="3.4" fill="${FILL.bus}"/><rect x="-18" y="19" width="8" height="7"/><rect x="10" y="19" width="8" height="7"/></g>`);
+  if (z.type === 'cycle') E(`<g transform="translate(${f(cx)},${f(cy)})" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round"><circle cx="-17" cy="12" r="12"/><circle cx="17" cy="12" r="12"/><path d="M-17 12 L-6 -8 H12 L17 12 M-6 -8 L2 12 H-17 M12 -8 L9 -16 H17 M-8 -12 H-2"/></g>`);
+  if (z.type === 'parking') text(cx, cy + 16, 'P', 44, 'font-weight="700" style="fill:#fff"');
+  if ((z.direction === 'up' || z.direction === 'down') && z.type !== 'bus' && z.type !== 'cycle') E(`<g transform="translate(${f(cx)},${f(cy)}) scale(1,${z.direction === 'down' ? 1 : -1})" fill="#fff"><rect x="-6" y="-26" width="12" height="36"/><path d="M-20 6 H20 L0 38 Z"/></g>`);
+}
+E(`<line x1="${f(px(0))}" y1="${bottom}" x2="${f(px(total))}" y2="${bottom}" stroke="#2c3034" stroke-width="2"/>`);
+for (const k of job.kerbs || []) E(`<rect x="${f(px(k.at_m) - 6)}" y="${f(py(k.top_m ?? .15))}" width="12" height="${f((k.top_m ?? .15) * S + 16)}" fill="#fff" stroke="${INK}" stroke-width="1.6"/>`);
+// ---- below-ground features named on the drawing (drain, culvert, utility) ----
+for (const u of job.underground || []) { E(`<rect x="${f(px(u.from_m))}" y="${f(GY - (u.top_m) * S)}" width="${f((u.to_m - u.from_m) * S)}" height="${f((u.top_m - u.bottom_m) * S)}" fill="#1c2024" stroke="#cfd3d7" stroke-width="2"/>`); text(px((u.from_m + u.to_m) / 2), GY - (u.top_m + u.bottom_m) / 2 * S + 6, u.label, 17, 'font-weight="700" style="fill:#e9ecef"'); }
+// ---- boundaries ----
+for (const [side, label] of (job.boundaries || []).entries()) { if (!label) continue; const bx = px(side ? total : 0);
+  E(`<line x1="${f(bx)}" y1="170" x2="${f(bx)}" y2="${bottom + 200}" stroke="${INK}" stroke-width="1.8"/>`);
+  E(`<text transform="translate(${f(bx + (side ? 30 : -16))},360) rotate(-90)" font-size="14" letter-spacing="1.4" fill="${INK}" stroke="#fff" stroke-width="5" paint-order="stroke" text-anchor="middle">${esc(label)}</text>`); }
+// ---- streetlights (only when listed) ----
+for (const l of job.extras?.streetlights || []) { const bx = px(l.at_m), by = py(surface(l.at_m)), H = (l.height_m || 9) * S, ty = by - H, d = l.arm === 'left' ? -1 : 1, ex = bx + d * (l.reach_m || 3) * S, ey = ty - 26;
+  E(`<path d="M${f(bx - 5.5)} ${f(by)} L${f(bx - 3.2)} ${f(ty)} L${f(bx + 3.2)} ${f(ty)} L${f(bx + 5.5)} ${f(by)} Z" fill="#7b8189" stroke="#3a3f45" stroke-width="1.4"/><path d="M${f(bx)} ${f(ty)} Q${f(bx + d * 12)} ${f(ty - 40)} ${f(bx + d * 70)} ${f(ty - 34)} L${f(ex)} ${f(ey)}" fill="none" stroke="#6a7077" stroke-width="6" stroke-linecap="round"/><ellipse cx="${f(ex)}" cy="${f(ey)}" rx="28" ry="7" fill="#8b9198" stroke="#3a3f45" stroke-width="1.6"/>`); }
+// ---- illustrations, in the order listed ----
+for (const [i, it] of (job.items || []).entries()) {
+  const a = manifest[it.asset]; if (!a) fail(`item ${i + 1}: unknown asset "${it.asset}"`);
+  if (a.legacy && !job.allow_legacy) fail(`item ${i + 1}: "${it.asset}" is a legacy-style asset; set "allow_legacy": true to use it`);
+  const h = (it.height_m || a.height_m) * S;
+  const { data, info } = await sharp(path.join(root, 'entourage', a.file)).resize({ height: Math.round(h) }).png().toBuffer({ resolveWithObject: true });
+  let img = sharp(data); if (it.flip) img = img.flop();
+  const uri = 'data:image/png;base64,' + (await img.png().toBuffer()).toString('base64');
+  const cx = px(it.at_m), gy = py(surface(it.at_m));
+  E(`<ellipse cx="${f(cx)}" cy="${f(gy + 2)}" rx="${f(info.width * (a.category === 'vegetation' ? .15 : .42))}" ry="5" fill="#000" opacity=".18"/>`);
+  E(`<image href="${uri}" x="${f(cx - info.width / 2)}" y="${f(gy - info.height + 2)}" width="${info.width}" height="${info.height}"/>`);
+}
+// ---- callouts ----
+for (const c of job.callouts || []) { const x1 = px(c.at_m), y1 = py(c.height_m), yt = py(c.label_height_m), d = c.side === 'left' ? -1 : 1, xt = x1 + d * (c.run_m ?? 1) * S;
+  E(`<polyline points="${f(x1)},${f(y1)} ${f(x1)},${f(yt)} ${f(xt)},${f(yt)}" fill="none" stroke="${INK}" stroke-width="1.6"/><circle cx="${f(x1)}" cy="${f(y1)}" r="4" fill="${INK}"/>`);
+  [].concat(c.text).forEach((t, i) => E(`<text x="${f(xt + d * 12)}" y="${f(yt + 5 + i * 20)}" font-size="15" letter-spacing="1" fill="${INK}" text-anchor="${d > 0 ? 'start' : 'end'}">${esc(t)}</text>`)); }
+
+// ---- name / value / note rows ----
+let y = bottom + 46;
+const named = zones.map(z => z.name ? wrap(z.name, z.width_m * S, 15) : []);
+const nameRows = Math.max(1, ...named.map(n => n.length));
+zones.forEach((z, i) => named[i].forEach((l, k) => text(px((z.a + z.b) / 2), y + k * 18, l, 15, 'letter-spacing=".6"')));
+const arrowY = y + (nameRows - 1) * 18 + 24;
+const notes = zones.map(z => [].concat(z.notes || []).flatMap(n => wrap(n, z.width_m * S, 13)));
+for (const [i, z] of zones.entries()) { const m = px((z.a + z.b) / 2), narrow = z.width_m * S < 45;
+  dim(px(z.a), px(z.b), arrowY); text(m, arrowY + 34, z.value ?? '', narrow ? 18 : 26);
+  notes[i].forEach((l, k) => text(m, arrowY + 62 + k * 17, l, 13, `style="fill:${MUTE}"`)); }
+y = arrowY + 62 + Math.max(0, ...notes.map(n => n.length)) * 17 + 20;
+// ---- optional grouped widths ----
+if (job.groups?.length) { for (const g of job.groups) { const a = zones[g.from_zone - 1], b = zones[g.to_zone - 1]; if (!a || !b) fail('groups: from_zone / to_zone are 1-based zone numbers');
+    text((px(a.a) + px(b.b)) / 2, y + 4, g.label, 14, 'letter-spacing="1"'); dim(px(a.a), px(b.b), y + 14); text((px(a.a) + px(b.b)) / 2, y + 44, g.value, 26); } y += 76; }
+// ---- optional category bars ----
+if (zones.some(z => z.category)) { const runs = []; for (const z of zones) { const r = runs.at(-1); if (r && r.cat === z.category) r.b = z.b; else runs.push({ cat: z.category, a: z.a, b: z.b }); }
+  for (const r of runs) if (r.cat) { E(`<rect x="${f(px(r.a))}" y="${f(y)}" width="${f((r.b - r.a) * S)}" height="36" fill="${CATEGORY[r.cat] || '#c8955f'}"/>`); text((px(r.a) + px(r.b)) / 2, y + 24, r.cat, 15, 'letter-spacing="1.6" font-weight="700" style="fill:#fff"'); } y += 76; }
+// ---- overall dimension ----
+if (job.overall) { dim(px(0), px(total), y); text(px(total / 2), y + 38, job.overall.value, 32); if (job.overall.caption) text(px(total / 2), y + 64, job.overall.caption, 13, `letter-spacing="1.2" style="fill:${MUTE}"`); y += 90; }
+const foot = [].concat(job.footnotes || []);
+foot.forEach((t, i) => E(`<text x="100" y="${f(y + 20 + i * 18)}" font-size="13" fill="${MUTE}">${esc(t)}</text>`));
+const CH = Math.round(y + 80 + foot.length * 18);
+
+const svg = [`<svg xmlns="http://www.w3.org/2000/svg" width="${CW}" height="${CH}" viewBox="0 0 ${CW} ${CH}" font-family="Arial, Helvetica, sans-serif">`,
+  `<defs><pattern id="hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="12" stroke="#46535a" stroke-width="2.4"/></pattern><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".25" stop-color="#e9f3f1"/><stop offset="1" stop-color="#e6f0e9"/></linearGradient><marker id="ar" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto-start-reverse"><path d="M0,0 L9,4 L0,8 z" fill="${INK}"/></marker></defs>`,
+  `<rect width="${CW}" height="${CH}" fill="#f2f3f4"/><rect x="40" y="30" width="${CW - 80}" height="${CH - 60}" rx="26" fill="#ffffff" stroke="#e1e4e7" stroke-width="2"/>`,
+  ...body,
+  job.title ? `<text x="100" y="100" font-size="34" font-weight="700" fill="${INK}" letter-spacing="2">${esc(job.title)}</text>` : '',
+  job.subtitle ? `<text x="100" y="130" font-size="16" letter-spacing="1.6" fill="${MUTE}">${esc(job.subtitle)}</text>` : '',
+  '</svg>'].join('\n');
+
+const src = job.drawing ? path.resolve(root, job.drawing) : null;
+const hash = () => src && fs.existsSync(src) ? crypto.createHash('sha256').update(fs.readFileSync(src)).digest('hex') : null;
+const before = hash();
+fs.mkdirSync(outDir, { recursive: true });
+const svgPath = path.join(outDir, 'presentation.svg'), pngPath = path.join(outDir, 'presentation.png');
+if (src && [svgPath, pngPath].some(p => p.toLowerCase() === src.toLowerCase())) fail('output would overwrite the source drawing');
+fs.writeFileSync(svgPath, svg);
+await sharp(Buffer.from(svg), { unlimited: true, density: 144 }).png().toFile(pngPath);
+if (hash() !== before) fail('source drawing file changed during the render');
+
+const observations = [...(job.observations || [])];
+if (job.overall?.metres && Math.abs(job.overall.metres - total) > 0.05) observations.push(`Zone widths add up to ${total.toFixed(2)} m but the overall dimension given is ${job.overall.metres} m. Printed as written; not adjusted.`);
+fs.writeFileSync(path.join(outDir, 'report.md'), ['# Presentation render report', '',
+  'This is a re-drawn presentation of the section, produced on request. It is not the source drawing.', '',
+  `- Source drawing: ${job.drawing || 'not stated'}`, `- Zones: ${zones.length}, total of widths ${total.toFixed(2)} m`,
+  `- Levels: ${zones.some(z => z.ya || z.yb) ? 'as given per zone' : 'none given, ground drawn flat'}`,
+  `- Streetlights added: ${(job.extras?.streetlights || []).length}`, `- Building silhouettes added: ${buildings.length}`, `- Illustrations: ${(job.items || []).map(i => i.asset).join(', ') || 'none'}`, '',
+  '## Assumptions', ...((job.assumptions || []).length ? job.assumptions.map(a => `- ${a}`) : ['- none recorded']), '',
+  '## Possible drawing issues (reported, not corrected)', ...(observations.length ? observations.map(o => `- ${o}`) : ['- none recorded']), ''].join('\n'));
+console.log('OK: rendered to', path.relative(root, outDir));

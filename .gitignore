@@ -1,0 +1,12 @@
+# Source drawings, project configs and renders stay on this machine (this repo is public)
+input/
+rendered/
+local_archive/
+source_drawings/
+reference/
+*.pdf
+*.dwg
+*.dxf
+*.rvt
+*.skp
+node_modules/
