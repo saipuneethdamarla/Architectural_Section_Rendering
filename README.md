@@ -1,8 +1,8 @@
 # Architectural Section Rendering
 
-Turns a technical street section into a finished, colourful presentation sheet with photographic tropical planting, vehicles and people, and a full dimension and label block underneath. The base drawing supplies the outlines.
+Turns a technical street section into a finished presentation sheet in a flat illustration style: tropical trees, vehicles and people in soft colours, flat colour blocks under the ground line, and a full dimension and label block underneath. The base drawing supplies the outlines.
 
-![Final style, example data](docs/example-final-style.png)
+![House style, example data](docs/example-final-style.png)
 
 ## Quick start (anyone)
 Requires [Node.js](https://nodejs.org) 20 or newer.
@@ -18,6 +18,12 @@ The result is `rendered/example-presentation/presentation.png`, and should look 
 **With Claude Code (recommended):** open this folder, attach your section and say "render this section". Claude traces it and runs the renderer.
 
 **By hand:** copy `examples/presentation.example.json` to `input/`, enter your zones left to right, list the trees, vehicles and people, and run `npm run present -- input/<your-file>.json`. Uploading a drawing alone does not render it: the zones and positions must be entered.
+
+## Photographic colour style
+Add `--colour` for the earlier saturated style with photographic cut-outs:
+```
+npm run present -- examples/presentation.example.json --colour
+```
 
 ## Overlay mode (keeps your original drawing)
 `npm run render -- input/<job>.json` places illustrations on the untouched drawing. Copy `examples/section.example.json`.

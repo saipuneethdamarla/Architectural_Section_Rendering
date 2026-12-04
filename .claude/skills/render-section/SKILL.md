@@ -1,25 +1,27 @@
 ---
 name: render-section
-description: Render a supplied technical section in the finalised colourful house style with the full bottom portion. Use whenever a section drawing, image or PDF is given.
+description: Render a supplied technical section in the flat house style with the full bottom portion. Use whenever a section drawing, image or PDF is given.
 ---
 
 Follow `CLAUDE.md`.
 
-## Final house style (default)
+## Flat house style (default)
 1. Run `npm install` once if `node_modules` is missing.
 2. Read the whole drawing (every page). If there are several sections and the user has not said which, ask. Copy it into `input/`.
 3. List every zone left to right with width, name and value exactly as written. Ask about anything unreadable or missing, including traffic direction.
 4. Write `input/<job>.json` following `examples/presentation.example.json`:
    - `zones`: `width_m`, `type`, `name`, `value`, `direction`, and `level_left_m` / `level_right_m` traced from the drawn surface;
-   - `items`: **required**. Every tree, shrub, vehicle and person on the drawing, with `at_m` and `height_m` traced from it. Use colourful photographic assets (`veg_*`, `veh*`, `ped_*`, `cyclist_*`);
+   - `items`: **required**. Every tree, shrub, vehicle and person on the drawing, with `at_m` and `height_m` traced from it. Use the `veg_*`, `veh*`, `ped_*` and `cyclist_*` assets; the renderer flattens them;
    - `extras.buildings`: outlines traced from the drawing, `{ "outline": [[x_m, height_m], ...], "hatch": true|false, "open": true }`;
    - `kerbs`, `underground`, `boundaries`, `callouts` as shown on the drawing;
    - leave out `groups`, `overall`, `notes`, `category` and `extras.streetlights` to get the house defaults, or set them from the drawing. Never set them empty unless the user asks;
    - put decisions in `assumptions` and possible drawing errors in `observations`.
 5. Run `npm run present -- input/<job>.json`.
-6. Look at `rendered/<job>/presentation.png`. Check it is colourful, the bottom portion is complete, nothing is cut off, and every printed value matches the drawing. Give the user the PNG and `report.md`.
+6. Look at `rendered/<job>/presentation.png`. Check the flat style is applied, the bottom portion is complete, nothing is cut off, and every printed value matches the drawing. Give the user the PNG and `report.md`.
 
 Assets are listed in `entourage/manifest.json`.
+
+Only if the user asks for the saturated photographic style, add `--colour`; output goes to `rendered/<job>-colour/`.
 
 ## Overlay mode (only when the user asks to keep the original drawing)
 
