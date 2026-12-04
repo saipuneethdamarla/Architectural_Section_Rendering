@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // FLAT HOUSE STYLE (default): lays out a street section from zones and values copied verbatim from a supplied drawing.
 // Nothing on the drawing is corrected: supplied labels and values are printed as written.
-// The coloured ground, bottom rows, bars, carriageway widths, overall width and streetlights are built in, so they
+// The coloured ground, bottom rows, bars, carriageway widths and overall width are built in, so they
 // cannot go missing. A job can override any of them, or switch one off with an empty list or false.
 // Usage: node tools/present-section.mjs input/<job>.json [--colour]
 // --colour (or "style": "colour" in the job) gives the earlier saturated photographic style on the same layout.
@@ -76,12 +76,8 @@ if (job.groups === undefined) {
 }
 if (job.overall === undefined) { job.overall = { value: fmt(total) + ' m', caption: 'OVERALL WIDTH' }; defaulted.push('overall width added up from the zone widths'); }
 job.extras = job.extras || {};
-if (job.extras.streetlights === undefined) {
-  const verges = zones.filter(z => z.type === 'verge');
-  job.extras.streetlights = [verges[0], verges.length > 1 ? verges.at(-1) : null].filter(Boolean).map(z => { const at = (z.a + z.b) / 2; return { at_m: at, arm: at < total / 2 ? 'right' : 'left' }; });
-  if (job.extras.streetlights.length) defaulted.push('streetlights placed on the verges (house style)');
-}
-const CW = job.extras?.buildings?.length ? 3400 : 2700, S = Math.min(88, 2000 / total), BAND = 1.5 * 60, GY = 900;
+// no streetlight is ever added by default: only what the drawing shows (traced as outlines) or the job lists
+const CW = job.canvas_width || (job.extras?.buildings?.length ? 3400 : 2700), S = Math.min(88, 2000 / total), BAND = 1.5 * 60, GY = 900;
 const px = m => (CW - total * S) / 2 + m * S, py = h => GY - h * S, f = n => +n.toFixed(1);
 const surface = m => { const z = zones.find(z => m >= z.a && m <= z.b); if (!z) return 0; /* beyond the section: outer ground level */ return z.ya + (z.yb - z.ya) * (m - z.a) / z.width_m; };
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -99,12 +95,14 @@ const buildings = job.extras?.buildings || [];
 for (const [i, b] of buildings.entries()) {
   if (!Array.isArray(b.outline) || b.outline.length < 2) fail('building ' + (i + 1) + ': needs "outline": [[x_m, height_m], ...] traced from the drawing');
   const pts = b.outline.map(p => f(px(p[0])) + ',' + f(py(p[1]))).join(' ');
-  if (flat) { E(`<${b.open ? 'polyline' : 'polygon'} points="${pts}" fill="${b.open ? 'none' : b.hatch ? '#dfe2e4' : '#eef0f1'}" stroke="#2f3336" stroke-width="2.4" stroke-linejoin="round"/>`);
+  if (flat) { E(`<${b.open ? 'polyline' : 'polygon'} points="${pts}" fill="${b.open ? 'none' : b.fill || (b.hatch ? '#dfe2e4' : '#eef0f1')}" stroke="#2f3336" stroke-width="${b.line ?? 2.4}" stroke-linejoin="round"${b.dashed ? ' stroke-dasharray="9 6"' : ''}/>`);
     if (b.hatch) E(`<polygon points="${pts}" fill="url(#hatch)" opacity=".3"/>`); continue; }
   if (b.open) E('<polyline points="' + pts + '" fill="none" stroke="#46535a" stroke-width="2.6" stroke-linejoin="round"/>');
   else { E('<polygon points="' + pts + '" fill="' + (b.colour || '#d5dee0') + '" stroke="#46535a" stroke-width="2.6" stroke-linejoin="round"/>');
     if (b.hatch) E('<polygon points="' + pts + '" fill="url(#hatch)"/>'); }
 }
+// ---- lettering that is written on the drawing, e.g. shop signs ----
+for (const l of job.extras?.labels || []) E(`<text x="${f(px(l.at_m))}" y="${f(py(l.height_m))}" font-size="${l.size || 12}" text-anchor="middle" fill="#2f3336">${esc(l.text)}</text>`);
 // ---- coloured ground band with icons ----
 const bottom = GY + BAND;
 if (flat) for (const [x0, x1] of [[70, px(0) - 1.5], [px(total) + 1.5, CW - 70]]) E(`<rect x="${f(x0)}" y="${GY}" width="${f(x1 - x0)}" height="${BAND}" fill="#7a9fb5"/>`);
@@ -137,7 +135,7 @@ for (const [i, it] of (job.items || []).entries()) {
   const a = manifest[it.asset]; if (!a) fail(`item ${i + 1}: unknown asset "${it.asset}"`);
   if (a.legacy && !job.allow_legacy) fail(`item ${i + 1}: "${it.asset}" is a legacy-style asset; set "allow_legacy": true to use it`);
   const h = (it.height_m || a.height_m) * S;
-  const { data, info } = await sharp(path.join(root, 'entourage', a.file)).resize({ height: Math.round(h) }).png().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(path.join(root, 'entourage', a.file)).resize(it.width_m ? { height: Math.round(h), width: Math.round(it.width_m * S), fit: 'fill' } : { height: Math.round(h) }).png().toBuffer({ resolveWithObject: true });
   let img = sharp(data); if (it.flip) img = img.flop();
   let png = await img.png().toBuffer();
   if (flat) png = await repaint(png, a.category, h / S <= 1.5 && a.category === 'vegetation');
@@ -201,7 +199,7 @@ fs.writeFileSync(path.join(outDir, 'report.md'), ['# Presentation render report'
   ...((job.items || []).length ? [] : ['WARNING: no trees, vehicles or people were listed, so the section has none. Add "items" from the base drawing.', '']),
   `- Source drawing: ${job.drawing || 'not stated'}`, `- Zones: ${zones.length}, total of widths ${total.toFixed(2)} m`,
   `- Levels: ${zones.some(z => z.ya || z.yb) ? 'as given per zone' : 'none given, ground drawn flat'}`,
-  `- Streetlights added: ${(job.extras?.streetlights || []).length}`, `- Building silhouettes added: ${buildings.length}`, `- Illustrations: ${(job.items || []).map(i => i.asset).join(', ') || 'none'}`, '',
+  `- Streetlights added: ${(job.extras?.streetlights || []).length}`, `- Outline shapes traced from the drawing: ${buildings.length}`, `- Illustrations: ${(job.items || []).map(i => i.asset).join(', ') || 'none'}`, '',
   '## Assumptions', ...((job.assumptions || []).length ? job.assumptions.map(a => `- ${a}`) : ['- none recorded']), '',
   '## Possible drawing issues (reported, not corrected)', ...(observations.length ? observations.map(o => `- ${o}`) : ['- none recorded']), ''].join('\n'));
 if (!(job.items || []).length) console.warn('WARNING: no "items" listed - add the trees, vehicles and people shown on the base drawing.');

@@ -14,7 +14,8 @@ Follow `CLAUDE.md`.
    - `items`: **required**. Every tree, shrub, vehicle and person on the drawing, with `at_m` and `height_m` traced from it. Use the `veg_*`, `veh*`, `ped_*` and `cyclist_*` assets; the renderer flattens them;
    - `extras.buildings`: outlines traced from the drawing, `{ "outline": [[x_m, height_m], ...], "hatch": true|false, "open": true }`;
    - `kerbs`, `underground`, `boundaries`, `callouts` as shown on the drawing;
-   - leave out `groups`, `overall`, `notes`, `category` and `extras.streetlights` to get the house defaults, or set them from the drawing. Never set them empty unless the user asks;
+   - leave out `groups`, `overall`, `notes` and `category` to get the house defaults, or set them from the drawing. Never set them empty unless the user asks;
+   - streetlights: add none unless the input shows them. Trace a drawn streetlight into `extras.buildings` as outlines, in its drawn shape (`fill`, `line` set the weight). `extras.labels` holds lettering written on the drawing;
    - put decisions in `assumptions` and possible drawing errors in `observations`.
 5. Run `npm run present -- input/<job>.json`.
 6. Look at `rendered/<job>/presentation.png`. Check the flat style is applied, the bottom portion is complete, nothing is cut off, and every printed value matches the drawing. Give the user the PNG and `report.md`.
