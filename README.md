@@ -1,4 +1,4 @@
-# Architectural Section Rendering
+# Section Illustrator
 
 Turns a technical street section into a finished presentation sheet in a flat illustration style: tropical trees, vehicles and people in soft colours, flat colour blocks under the ground line, and a full dimension and label block underneath. The base drawing supplies the outlines.
 
@@ -7,8 +7,8 @@ Turns a technical street section into a finished presentation sheet in a flat il
 ## Quick start (anyone)
 Requires [Node.js](https://nodejs.org) 20 or newer.
 ```
-git clone https://github.com/saipuneethdamarla/Architectural_Section_Rendering.git
-cd Architectural_Section_Rendering
+git clone https://github.com/saipuneethdamarla/section-illustrator.git
+cd section-illustrator
 npm install
 npm run present -- examples/presentation.example.json
 ```
