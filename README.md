@@ -19,6 +19,8 @@ The result is `rendered/example-presentation/presentation.png`, and should look 
 
 **By hand:** copy `examples/presentation.example.json` to `input/`, enter your zones left to right, list the trees, vehicles and people, and run `npm run present -- input/<your-file>.json`. Uploading a drawing alone does not render it: the zones and positions must be entered.
 
+The output is a redraw in the house style, not the original drawing. No streetlights are added unless the input shows or names them, or you ask for them.
+
 ## Photographic colour style
 Add `--colour` for the earlier saturated style with photographic cut-outs:
 ```
@@ -26,7 +28,7 @@ npm run present -- examples/presentation.example.json --colour
 ```
 
 ## Overlay mode (keeps your original drawing)
-`npm run render -- input/<job>.json` places illustrations on the untouched drawing. Copy `examples/section.example.json`.
+`npm run render -- input/<job>.json` places illustrations on the untouched drawing. Copy `examples/section.example.json` to `input/` and set `drawing`, `scale` and the positions to match your own drawing (no sample drawing is included).
 
 ## Illustrating the base drawing
 Add `fills` (colour washes traced along the drawing's own outlines, optionally with brick or tile texture) to the overlay job. They are multiplied onto the drawing, so its lines and labels remain.
@@ -40,6 +42,9 @@ It does **not** judge whether a placement is right; check the composite by eye.
 
 ## Assets
 `entourage/manifest.json` lists every cut-out with category, view, default height and source. They are AI-generated; plant species names are intent, not verified identifications. Check the Figma and Gamma terms before commercial use.
+
+## Licence
+The code is released under the [MIT Licence](LICENSE). The licence does not cover the AI-generated images in `entourage/` (and the example render that uses them); their use is subject to the Figma and Gamma terms.
 
 ## Privacy
 This repository is public. `input/` and `rendered/` are git-ignored so drawings stay on your machine.
